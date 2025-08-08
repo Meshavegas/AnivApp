@@ -105,12 +105,12 @@ const WishForm = ({ setOnClose }) => {
 
     try {
       // Vérifier si l'utilisateur a déjà posté un vœu
-      const hasExistingWish = await UserManager.checkExistingWish(Prenom);
-      if (hasExistingWish && !existingUser) {
-        alert("Vous avez déjà posté un vœu. Vous ne pouvez en poster qu'un seul.");
-        setLoading(false);
-        return;
-      }
+      // const hasExistingWish = await UserManager.checkExistingWish(Prenom);
+      // if (hasExistingWish && !existingUser) {
+      //   alert("Vous avez déjà posté un vœu. Vous ne pouvez en poster qu'un seul.");
+      //   setLoading(false);
+      //   return;
+      // }
 
       // Upload de l'image si sélectionnée
       if (selectedFile) {
