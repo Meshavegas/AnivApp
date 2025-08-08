@@ -90,7 +90,7 @@ const MemoryCard = ({ m, replies = [] }) => {
           <img
             src={m.uri}
             alt="Souvenir"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover "
             onError={(e) => {
               e.target.style.display = "none";
               e.target.nextSibling.style.display = "flex";
