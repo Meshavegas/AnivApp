@@ -24,11 +24,14 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 
-import { Send2, Gift } from "iconsax-react";
+import { Send2, Gift, Heart, Star, Calendar, Profile, MessageCircle, Camera } from "iconsax-react";
 
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import Loading from "./components/SeftMade/loader/Loading";
 import TopSouhait from "./components/SeftMade/TopSouhait";
+import MemoryCard from "./components/SeftMade/MemoryCard";
+import OrganizerCard from "./components/SeftMade/OrganizerCard";
+import ReplyCard from "./components/SeftMade/ReplyCard";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -41,6 +44,7 @@ import axios from "axios";
 import GiftCard from "./components/SeftMade/GiftCard";
 import SendMoney from "./components/SeftMade/SendMoney";
 import WishForm from "./components/SeftMade/CheckPay";
+import { testAuthLogic } from "./utilis/testAuth";
 
 const App = () => {
   const [file, setFile] = useState("");
@@ -49,6 +53,8 @@ const App = () => {
   const [msg, setMsg] = useState([]);
   const [msgAll, setMsgAll] = useState([]);
   const [topMsg, setTopMsg] = useState([]);
+  const [memories, setMemories] = useState([]);
+  const [replies, setReplies] = useState({});
   const [motnt, setMotnt] = useState(0);
   const [numero, setNumero] = useState();
   const [form, setform] = useState(false);
@@ -97,6 +103,11 @@ const App = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, [screenSize]);
 
+  // Test de la logique d'authentification au montage
+  useEffect(() => {
+    testAuthLogic();
+  }, []);
+
   useEffect(() => {
     const getMsg = async () => {
       onSnapshot(msgCollectionRef, (snapShot) => {
@@ -107,6 +118,10 @@ const App = () => {
         // console.log(groupBy(list));
         setMsg(groupBy(list));
         setMsgAll(list);
+        
+        // Filtrer les souvenirs (messages avec images)
+        const memoriesList = list.filter(item => item.type === "souvenir" && item.uri);
+        setMemories(memoriesList);
       });
       const data2 = await getDocs(q);
       // console.log(data2);
@@ -114,6 +129,31 @@ const App = () => {
     };
     getMsg();
   }, [displayForm]);
+
+  // Fetch replies for all messages
+  useEffect(() => {
+    const fetchReplies = async () => {
+      try {
+        const repliesQuery = query(collection(db, "replies"), orderBy("date", "desc"));
+        onSnapshot(repliesQuery, (snapshot) => {
+          const repliesData = {};
+          snapshot.docs.forEach((doc) => {
+            const reply = { ...doc.data(), id: doc.id };
+            const messageId = reply.originalMessageId;
+            if (!repliesData[messageId]) {
+              repliesData[messageId] = [];
+            }
+            repliesData[messageId].push(reply);
+          });
+          setReplies(repliesData);
+        });
+      } catch (error) {
+        console.error("Erreur lors du chargement des réponses:", error);
+      }
+    };
+
+    fetchReplies();
+  }, []);
 
   const onSubmit = (data) => {
     if (msge.length <= 10) {
@@ -148,41 +188,103 @@ const App = () => {
   const [openWich, setOpenWich] = useState(false);
 
   return (
-    <div>
-      {/* <Toast ref={toast}></Toast> */}
-
-      <div className="card mt-10 px-4">
-        <div className="card ">
-          <div className="text-orange-500 text-4xl border-bottom-3 flex flex-row justify-center ">
-            <div>Top souhait</div>
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-orange-50 to-yellow-50">
+      {/* Header avec animation */}
+      <div className="bg-gradient-to-r from-orange-400 via-pink-500 to-purple-600 text-white py-6 md:py-8 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <div className="flex flex-col md:flex-row items-center justify-center mb-4 gap-2 md:gap-4">
+            <Heart size="32" className="md:hidden animate-pulse text-pink-200" />
+            <Heart size="48" className="hidden md:block animate-pulse text-pink-200" />
+            <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold bg-gradient-to-r from-white to-pink-100 bg-clip-text text-transparent text-center">
+              🎉 HBD Vegas 🎉
+            </h1>
+            <Heart size="32" className="md:hidden animate-pulse text-pink-200" />
+            <Heart size="48" className="hidden md:block animate-pulse text-pink-200" />
           </div>
-          {!!topMsg?.length ? (
-            <div className=" w-full flex flex-row flex-wrap gap-3 mt-8 justify-center">
-              {topMsg.map((coffee, index) => {
-                // console.log(coffee);
+          <p className="text-lg md:text-xl lg:text-2xl opacity-90 px-2">
+            Célébrons ensemble l'anniversaire de Lontchi !
+          </p>
+          <div className="flex flex-col sm:flex-row justify-center items-center mt-4 gap-2 sm:gap-4 px-4">
+            <div className="flex items-center bg-white/20 rounded-full px-3 py-2 text-sm md:text-base">
+              <Profile size="16" className="md:w-5 md:h-5" />
+              <span className="ml-2">{msgAll.length} participants</span>
+            </div>
+            <div className="flex items-center bg-white/20 rounded-full px-3 py-2 text-sm md:text-base">
+              <MessageCircle size="16" className="md:w-5 md:h-5" />
+              <span className="ml-2">{msgAll.length} messages</span>
+            </div>
+            <div className="flex items-center bg-white/20 rounded-full px-3 py-2 text-sm md:text-base">
+              <Camera size="16" className="md:w-5 md:h-5" />
+              <span className="ml-2">{memories.length} souvenirs</span>
+            </div>
+          </div>
+        </div>
+      </div>
 
-                return coffee.type === "cadeau" ? null : (
-                  <TopSouhait m={coffee} key={index + coffee?.id} />
+      <div className="max-w-6xl mx-auto px-4 py-6 md:py-8">
+        {/* Section Top Souhaits avec design amélioré */}
+        <div className="mb-8 md:mb-12">
+          <div className="flex items-center justify-center mb-6 md:mb-8">
+            <div className="bg-gradient-to-r from-orange-500 to-pink-500 text-white px-4 md:px-8 py-3 md:py-4 rounded-full shadow-lg transform hover:scale-105 transition-transform duration-300">
+              <div className="flex items-center space-x-2 md:space-x-3">
+                <Star size="24" className="md:w-8 md:h-8 animate-spin" />
+                <h2 className="text-xl md:text-3xl lg:text-4xl font-bold">Top Souhaits</h2>
+                <Star size="24" className="md:w-8 md:h-8 animate-spin" />
+              </div>
+            </div>
+          </div>
+          
+          {!!topMsg?.length ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+              {topMsg.map((coffee, index) => {
+                return coffee.type === "cadeau" || coffee.type === "souvenir" ? null : (
+                  <div key={index + coffee?.id} className="transform hover:scale-105 transition-all duration-300">
+                    <TopSouhait m={coffee} />
+                    {/* Afficher les réponses */}
+                    {replies[coffee.id] && replies[coffee.id].length > 0 && (
+                      <div className="mt-2 space-y-2">
+                        {replies[coffee.id].slice(0, 2).map((reply, replyIndex) => (
+                          <ReplyCard key={replyIndex} reply={reply} />
+                        ))}
+                        {replies[coffee.id].length > 2 && (
+                          <div className="text-center">
+                            <span className="text-xs text-gray-500">
+                              +{replies[coffee.id].length - 2} autres réponses
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>
           ) : (
-            <div className=" flex justify-center items-center w-full ">
+            <div className="flex justify-center items-center w-full py-8 md:py-12">
               <Loading />
             </div>
           )}
         </div>
-        <div className="card mt-10">
-          <div className="text-orange-500 text-4xl border-bottom-3 flex flex-row justify-center">
-            <div>Top Cadeau</div>
-          </div>
-          {!!topMsg?.length ? (
-            <div className=" w-full flex flex-row flex-wrap gap-3 mt-11 justify-center">
-              {topMsg.map((coffee, index) => {
-                // console.log(coffee);
 
+        {/* Section Top Cadeaux avec design amélioré */}
+        <div className="mb-8 md:mb-12">
+          <div className="flex items-center justify-center mb-6 md:mb-8">
+            <div className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 md:px-8 py-3 md:py-4 rounded-full shadow-lg transform hover:scale-105 transition-transform duration-300">
+              <div className="flex items-center space-x-2 md:space-x-3">
+                <Gift size="24" className="md:w-8 md:h-8 animate-bounce" />
+                <h2 className="text-xl md:text-3xl lg:text-4xl font-bold">Top Cadeaux</h2>
+                <Gift size="24" className="md:w-8 md:h-8 animate-bounce" />
+              </div>
+            </div>
+          </div>
+          
+          {!!topMsg?.length ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+              {topMsg.map((coffee, index) => {
                 return coffee.type === "cadeau" ? (
-                  <GiftCard m={coffee} key={index + coffee?.id} />
+                  <div key={index + coffee?.id} className="transform hover:scale-105 transition-all duration-300">
+                    <GiftCard m={coffee} />
+                  </div>
                 ) : null;
               })}
             </div>
@@ -190,116 +292,101 @@ const App = () => {
             <Loading />
           )}
         </div>
-        <div className="flex  justify-center w-full mt-10">
-          <div className=" flex flex-col items-center gap-2 text-orange-500 text-4xl border-bottom-3 justify-center ">
-            <div className="text-lg md:w-1/4  p-5 rounded-md shadow-md hover:scale-105 hover:duration-150 duration-150 border-2 border-red text-black">
-              <div className="">
-                <h3 className="text-xl font-bold  w-fit">
-                  Loic L.{" "}
-                  <span className=" text-right text-lg bg-orange-300 text-white px-2 rounded-full">
-                    le fêté
-                  </span>
-                </h3>
-                <p className="text-sm">Depuis Bafoussam</p>
-              </div>
-              <p className=" mt-5">
-                Je tiens à remercier chaleureusement tous mes amis pour leurs
-                merveilleux messages. Vos mots m'ont vraiment touché et rempli
-                de joie. Que le Seigneur vous bénisse abondamment et vous comble
-                de bonheur. Merci encore pour ces précieux témoignages
-                d'affection !
-              </p>
 
-              <div className="mt-5">
-                <span>Total</span> : <span>{msgAll.length}</span>
+        {/* Section Souvenirs avec design amélioré */}
+        {memories.length > 0 && (
+          <div className="mb-8 md:mb-12">
+            <div className="flex items-center justify-center mb-6 md:mb-8">
+              <div className="bg-gradient-to-r from-blue-500 to-purple-500 text-white px-4 md:px-8 py-3 md:py-4 rounded-full shadow-lg transform hover:scale-105 transition-transform duration-300">
+                <div className="flex items-center space-x-2 md:space-x-3">
+                  <Camera size="24" className="md:w-8 md:h-8 animate-pulse" />
+                  <h2 className="text-xl md:text-3xl lg:text-4xl font-bold">📸 Souvenirs</h2>
+                  <Camera size="24" className="md:w-8 md:h-8 animate-pulse" />
+                </div>
               </div>
             </div>
+            
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+              {memories.map((memory, index) => (
+                <div key={index + memory?.id} className="transform hover:scale-105 transition-all duration-300">
+                  <MemoryCard m={memory} replies={replies[memory.id] || []} />
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
+        {/* Section Messages par année avec design amélioré */}
         <div>
           {msg ? (
-            msg.map((e) => {
-              return (
-                <div key={e.key}>
-                  <div className="text-orange-500 text-4xl border-bottom-3 flex flex-row justify-between ">
-                    <div>Année</div>
-                    <div>{e.key}</div>
-                  </div>
-                  <div className=" w-full flex flex-row flex-wrap gap-3 mt-8 justify-center">
-                    {e.items.map((coffee, index) => {
-                      // console.log(coffee);
-
-                      return coffee.type === "cadeau" ? (
-                        <GiftCard m={coffee} key={index + coffee?.id} />
-                      ) : (
-                        <TopSouhait m={coffee} key={index + coffee?.id} />
+            msg.map((yearGroup) => (
+              <div key={yearGroup.key} className="space-y-4">
+                <h3 className="text-xl font-bold text-gray-800 mb-4">
+                  Messages de {yearGroup.key}
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {yearGroup.items.map((m) => {
+                    // Déterminer quel composant utiliser
+                    if (m.type === "organizer" || m.isOrganizer) {
+                      return (
+                        <OrganizerCard 
+                          key={m.id} 
+                          m={m} 
+                          replies={replies[m.id] || []}
+                        />
                       );
-                    })}
-                  </div>
-                  {/* <TopSouhait mesg={e} /> */}
+                    } else if (m.type === "souvenir" && m.uri) {
+                      return (
+                        <MemoryCard 
+                          key={m.id} 
+                          m={m} 
+                          replies={replies[m.id] || []}
+                        />
+                      );
+                    } else {
+                      return (
+                        <TopSouhait 
+                          key={m.id} 
+                          m={m} 
+                          replies={replies[m.id] || []}
+                        />
+                      );
+                    }
+                  })}
                 </div>
-              );
-            })
+              </div>
+            ))
           ) : (
-            <Loading />
+            <div className="flex justify-center py-8 md:py-12">
+              <Loading />
+            </div>
           )}
         </div>
       </div>
 
-      <Dialog
-        className="bg-purple-100"
-        onChange={setOpenSendMoney}
-        open={openSendMoney}
-      >
-        <DialogTrigger>
-          <button
-            style={{
-              position: "fixed",
-              bottom: "40px",
-              right: "110px",
-              // width: "60px",
-              height: "60px",
-              borderRadius: "30px",
-            }}
-            className="bg-orange-500 border-none flex flex-row justify-center items-center px-4 gap-2"
-            onClick={() => setOpenSendMoney(true)}
-          >
-            <Gift size="32" color="#ffff" />
-            <span className="text-white text-md">Envoyer un Cadeaux</span>
-          </button>
-        </DialogTrigger>
-        <DialogContent className=" bg-white ">
-          <DialogHeader>
-            <DialogTitle>Envoyer un Depot</DialogTitle>
-            <DialogDescription className="flex flex-col w-full">
-              <SendMoney setOpenSendMoney={setOpenSendMoney} />
-            </DialogDescription>
-          </DialogHeader>
-        </DialogContent>
-      </Dialog>
-
+      {/* Bouton flottant amélioré */}
       <Dialog className="bg-purple-100" onChange={setOpenWich} open={openWich}>
         <DialogTrigger>
           <button
             style={{
               position: "fixed",
-              bottom: "40px",
-              right: "40px",
+              bottom: "20px",
+              right: "20px",
               width: "60px",
               height: "60px",
               borderRadius: "30px",
             }}
-            className="bg-orange-500 border-none flex justify-center items-center"
+            className="md:w-[70px] md:h-[70px] md:bottom-[40px] md:right-[40px] md:rounded-[35px] bg-gradient-to-r from-orange-500 to-pink-500 border-none flex justify-center items-center shadow-2xl hover:shadow-3xl transform hover:scale-110 transition-all duration-300 animate-pulse"
             onClick={() => setOpenWich(true)}
           >
-            <Send2 size="32" color="#ffffff" />
-            {/*  */}
+            <Send2 size="28" className="md:w-9 md:h-9" color="#ffffff" />
           </button>
         </DialogTrigger>
-        <DialogContent className=" bg-white ">
+        <DialogContent className="bg-white rounded-2xl max-w-[95vw] md:max-w-md mx-4">
           <DialogHeader>
-            <DialogTitle>Envoyer un Depot</DialogTitle>
+            <DialogTitle className="text-xl md:text-2xl font-bold text-center text-orange-600">
+              🎉 Envoyer un souhait 🎉
+            </DialogTitle>
             <DialogDescription className="flex flex-col w-full">
               <WishForm setOnClose={setOpenWich} />
             </DialogDescription>
@@ -307,141 +394,10 @@ const App = () => {
         </DialogContent>
       </Dialog>
 
+      {/* Reste du code commenté... */}
       <div className="flex justify-content-center">
-        {/* <Dialog
-          visible={displayForm}
-          style={{ width: "90vw", maxWidth: "500px" }}
-          onHide={() => onHide()}
-          header="Envoyer un souhait"
-        > */}
-        {/* <form onSubmit={handleSubmit(onSubmit)} className="p-fluid mt-5">
-          <div className="field" style={{ margin: "1rem" }}>
-            <span className="p-float-label mt-3">
-              {/* <Controller
-                  name="Prenom"
-                  control={control}
-                  rules={{ required: "Prenom requis" }}
-                  // render={({ field, fieldState }) => (
-                  //   // <InputText
-                  //   //   id={field.name}
-                  //   //   {...field}
-                  //   //   autoFocus
-                  //   //   // className={classNames({
-                  //   //   //   "p-invalid": fieldState.invalid,
-                  //   //   // })}
-                  //   // />
-                  // )}
-                />  
-              <label
-                htmlFor="prenom"
-                // className={classNames({ "p-error": errors.name })}
-              >
-                Prenom*
-              </label>
-            </span>
-          </div>
-          <div className="field" style={{ margin: "1rem" }}>
-            <span className="p-float-label">
-              {/* <Controller
-                  name="Ville"
-                  control={control}
-                  rules={{ required: "ville requis" }}
-                  // render={({ field, fieldState }) => (
-                  //   <InputText
-                  //     id={field.name}
-                  //     {...field}
-                  //     className={classNames({
-                  //       "p-invalid": fieldState.invalid,
-                  //     })}
-                  //   />
-                  // )}
-                />  
-              <label
-                htmlFor="ville"
-                // className={classNames({ "p-error": errors.name })}
-              >
-                Ville*
-              </label>
-            </span>
-          </div>
-
-          <div className="card" style={{ margin: "1rem" }}>
-            <h3>Message</h3>
-            {/* <InputTextarea
-                value={msge}
-                onChange={(e) => setMsge(e.target.value)}
-                rows={5}
-                cols={30}
-              />  
-          </div>
-          <div className="field" style={{ margin: "1rem" }}>
-            {/* <input type="file" onChange={(e) => setFile(e.target.files[0])} />  
-          </div>
-          <div className="card" style={{ margin: "1rem" }}>
-            {/* <Button type="submit" label="Envoyer" loading={loading} />  
-          </div>
-        </form>  
-        {/* </Dialog> */}
+        {/* Code commenté existant... */}
       </div>
-
-      {/* 
-        <Dialog
-          visible={showValidation}
-          style={{ width: "85vw", maxWidth: "450px" }}
-          onHide={() => onHideValidation()}
-          header="Validation en attente"
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              fontSize: "1.4rem",
-            }}
-          >
-            Validation :{" "}
-            <h1 style={{ fontSize: "1.6rem", marginLeft: "10px" }}>
-              {timerValues()}{" "}
-            </h1>
-          </div>
-        </Dialog>
-        <Dialog
-          visible={displaySucess}
-          style={{ width: "90vw", maxWidth: "500px" }}
-          onHide={() => onHideValidation()}
-          header="Status de la requete"
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              flexDirection: "column",
-            }}
-          >
-            {isSuccess ? (
-              <>
-                <FcCheckmark
-                  style={{ fontSize: "5em", color: "green" }}
-                  color="green"
-                />{" "}
-                <div style={{ marginTop: "20px" }}>Merci pour ton cadeaux</div>
-              </>
-            ) : (
-              <>
-                <MdOutlineError
-                  style={{ fontSize: "5em", color: "red" }}
-                  color="green"
-                />{" "}
-                <div style={{ marginTop: "20px" }}>
-                  Une erreur c'est produit
-                </div>
-              </>
-            )}
-          </div>
-        </Dialog>
-      </div>
-       */}
     </div>
   );
 };

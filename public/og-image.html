@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBD Vegas - Open Graph Image</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            width: 1200px;
+            height: 630px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 25%, #48dbfb 50%, #ff9ff3 75%, #54a0ff 100%);
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .container {
+            text-align: center;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .title {
+            font-size: 72px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+        
+        .subtitle {
+            font-size: 36px;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+        
+        .description {
+            font-size: 24px;
+            opacity: 0.8;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .balloons {
+            position: absolute;
+            font-size: 48px;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .balloon1 { top: 10%; left: 10%; animation-delay: 0s; }
+        .balloon2 { top: 20%; right: 15%; animation-delay: 1s; }
+        .balloon3 { bottom: 30%; left: 20%; animation-delay: 2s; }
+        .balloon4 { bottom: 20%; right: 10%; animation-delay: 0.5s; }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="balloons balloon1">🎈</div>
+    <div class="balloons balloon2">🎉</div>
+    <div class="balloons balloon3">🎊</div>
+    <div class="balloons balloon4">🎂</div>
+    
+    <div class="container">
+        <div class="title">🎉 HBD Vegas 🎉</div>
+        <div class="subtitle">Joyeux Anniversaire Lontchi !</div>
+        <div class="description">Rejoignez-nous pour célébrer ensemble ce jour spécial avec vos vœux chaleureux</div>
+    </div>
+</body>
+</html> 

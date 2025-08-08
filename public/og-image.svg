@@ -1,0 +1,51 @@
+<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ff6b6b;stop-opacity:1" />
+      <stop offset="25%" style="stop-color:#feca57;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#48dbfb;stop-opacity:1" />
+      <stop offset="75%" style="stop-color:#ff9ff3;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#54a0ff;stop-opacity:1" />
+    </linearGradient>
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="2" dy="2" stdDeviation="3" flood-color="rgba(0,0,0,0.3)"/>
+    </filter>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  
+  <!-- Balloons -->
+  <text x="150" y="150" font-size="60" fill="white" filter="url(#shadow)">🎈</text>
+  <text x="1000" y="200" font-size="60" fill="white" filter="url(#shadow)">🎉</text>
+  <text x="200" y="500" font-size="60" fill="white" filter="url(#shadow)">🎊</text>
+  <text x="950" y="450" font-size="60" fill="white" filter="url(#shadow)">🎂</text>
+  
+  <!-- Main Title -->
+  <text x="600" y="250" font-family="Arial, sans-serif" font-size="72" font-weight="bold" 
+        text-anchor="middle" fill="white" filter="url(#shadow)">
+    🎉 HBD Vegas 🎉
+  </text>
+  
+  <!-- Subtitle -->
+  <text x="600" y="320" font-family="Arial, sans-serif" font-size="36" 
+        text-anchor="middle" fill="white" filter="url(#shadow)">
+    Joyeux Anniversaire Lontchi !
+  </text>
+  
+  <!-- Description -->
+  <text x="600" y="380" font-family="Arial, sans-serif" font-size="24" 
+        text-anchor="middle" fill="white" filter="url(#shadow)">
+    Rejoignez-nous pour célébrer ensemble
+  </text>
+  <text x="600" y="410" font-family="Arial, sans-serif" font-size="24" 
+        text-anchor="middle" fill="white" filter="url(#shadow)">
+    ce jour spécial avec vos vœux chaleureux
+  </text>
+  
+  <!-- Decorative elements -->
+  <circle cx="100" cy="100" r="20" fill="rgba(255,255,255,0.2)"/>
+  <circle cx="1100" cy="150" r="15" fill="rgba(255,255,255,0.2)"/>
+  <circle cx="150" cy="550" r="25" fill="rgba(255,255,255,0.2)"/>
+  <circle cx="1050" cy="500" r="18" fill="rgba(255,255,255,0.2)"/>
+</svg> 
